@@ -1335,9 +1335,7 @@ UserWarning: A NumPy version >=2.0.0 and <2.8.0 is required for this version of 
   from scipy.stats import fisher_exac
 ```
 
-current action - downgrading `scipy` to match the numpy supported version
-
-
+current action - downgrading `scipy` to match the numpy supported version `"scipy<1.17.0"`
 
 
 
