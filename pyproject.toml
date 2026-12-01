@@ -1,7 +1,7 @@
 [project]
 name = "stride-venv"
 version = "0.1.0"
-description = "Add your description here"
+description = "package dependencies"
 readme = "README.md"
 requires-python = ">=3.12.9"
 dependencies = [
@@ -31,9 +31,19 @@ dependencies = [
     "pytest>=9.0.3",
     "rank-bm25>=0.2.2",
     "sentence-transformers>=5.4.1",
+    "torch",
     "stop-words>=2025.11.4",
     "stopwords>=1.0.2",
     "structlog>=26.1.0",
     "pgvector==0.5.1",
     "psutil>=7.2.2",
+    "mcp<2",
 ]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
