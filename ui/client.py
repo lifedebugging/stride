@@ -31,7 +31,7 @@ def proxy_history_request(path: str, authorization: str | None):
     upstream_response = None
     try:
         upstream_response = requests.get(
-            f"http://127.0.0.1:8001{path}",
+            f"http://backend:8001{path}",
             headers={"Authorization": authorization} if authorization else {},
             timeout=(5, 30),
         )
@@ -82,7 +82,7 @@ def chat_endpoint(
     upstream_response = None
     try:
         upstream_response = requests.post(
-            "http://127.0.0.1:8001/route",
+            "http://backend:8001/route",
             json=payload.model_dump(),
             headers={"Authorization": authorization} if authorization else {},
             stream=True,
