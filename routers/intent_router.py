@@ -22,16 +22,8 @@ from config.logging_handler import get_logger
 import time
 
 log = get_logger("router logic")
-_first_reranker_memory_checkpoint = False
+_first_reranker_ = False
 
-
-def memory_checkpoint(label: str) -> None:
-    memory_process = psutil.Process(os.getpid())
-    rss_mb = memory_process.memory_info().rss / (1024 * 1024)
-    log.info(f"Memory checkpoint: {label}: {rss_mb:.1f} MB RSS")
-
-
-memory_checkpoint("after imports, before models")
 
 """
 This is a json file used as a dataset
@@ -65,7 +57,7 @@ try:
     embeddings = HuggingFaceEmbeddings(
         model="all-MiniLM-L6-V2"
         )
-    memory_checkpoint("after MiniLM embedding model")
+    
     
 except Exception as e:
     log.exception(f"HuggingFaceEmbedding model failure:{e}")
@@ -80,7 +72,7 @@ try:
         "Alibaba-NLP/gte-reranker-modernbert-base",
         model_kwargs={"torch_dtype": torch.float32},
     )
-    memory_checkpoint("after Gte cross-encoder reranker")
+    
 except ValueError as e:
     log.exception(f"Cross Encoder model failed to load: {e}")
 
@@ -113,7 +105,7 @@ try:
         documents, 
         embeddings,
         )
-    memory_checkpoint("after vector store")
+    
 except Exception as e:
     log.exception(f"vector store build failed {e}")
     raise
@@ -332,7 +324,6 @@ cats  = [c for _, c in examples]
 emb_matrix = np.array(embeddings.embed_documents(texts))
 emb_matrix /= np.linalg.norm(emb_matrix, axis=1, keepdims=True) 
 cat_array = np.array(cats)
-memory_checkpoint("after embedding matrix")
 
 GAP_MIN_COSINE = 0.20   # starting guess for MiniLM cosines — replace with calibrated value
 GAP_MIN_RANKER = 0.15
@@ -370,10 +361,9 @@ def stage2_rerank(query: str, sims: np.ndarray, ranked) -> List[Dict[str, Any]]:
     
            
     rerank_scores = encoder_model.predict(pairs)   # your existing model, logit scale
-    global _first_reranker_memory_checkpoint
-    if not _first_reranker_memory_checkpoint:
-        memory_checkpoint("after first reranker prediction")
-        _first_reranker_memory_checkpoint = True
+    global _first_reranker_
+    if not _first_reranker_:
+        _first_reranker_ = True
     
     end = time.perf_counter()
     duration = end - start
@@ -428,92 +418,6 @@ def semantic_intent(query: str) -> List[Dict]:
         return semantic_res(best_cat, top_score)
     
     return stage2_rerank(query, sims, ranked[:2])
-
-
-    # try:
-    #     results = ensemble_retriever.invoke(query)
-    # except Exception as e:
-    #     log.exception("ensemble retriever failed to retreive documents", error=str(e))
-    
-    # if not results:
-    #     return []
-    
-    
-    # # Track distinct categories returned by the retriever
-    # retrieved_categories = list(
-    #     set([item.metadata["category"] for item in results])
-    # )
-    
-    # #score list -> [category, score of that category]
-    # category_scores = []
-    #  #temp list to save all 25 score to use top k mean later
-    
-    # # Tracks which pair belongs to which category downstream
-
-    # for category in retrieved_categories:
-    #     # Resets variable state on every loop iteration
-        
-    #     lookup_examples = pos_lookup.get(category, [])
-        
-    #     if not lookup_examples:
-    #         continue
-    #     # looping over lookup which is [positive example] and scoring query per example.
-    #     # Constructing pairs for optimized matrix prediction speed
-        
-    #     # pairs = [[query, text_example] for text_example in lookup_examples]
-        
-    #     # Batch predict all phrase pairs at once
-    #     raw_scores = encoder_model.predict(pairs) 
-    #     raw_scores = np.array(raw_scores, dtype=np.float32)
-        
-    #     # Sort and average the top 3 strongest matches
-    #     sorted_scores = sorted(raw_scores, reverse=True)
-    #     top_k_avg = np.mean(sorted_scores[:3])
-    #     category_scores.append(
-    #         {"category": category,
-    #          "confidence": float(top_k_avg)
-    #          })  
-
-    # # Sort categories by best score descending
-    # category_scores.sort(key=lambda x: x["confidence"], reverse=True)
-
-    # if not category_scores:
-    #     return []
-
-    # raw_scores = np.array([float(s["confidence"]) for s in category_scores], dtype=np.float32)
-    # names = np.array([s["category"] for s in category_scores])
-    # #applying sigmoid funcition
-    # # confidence = sigmoid(raw_scores)
-    # # round_confidence = np.round(confidence, 2)
-    # # zipped = zip(names, round_confidence)
-    # round_confidence = np.round(raw_scores, 2)
-    # zipper = list(zip(names, round_confidence))
-    
-    # best_category, best_score = zipper[0]
-    # target_threshold = normalized_threshold.get(best_category, 0.00)
-
-
-    # if not (len(zipper) > 1):
-    #     gap = 0.99
-    
-    # gap =round(best_score - zipper[1][1], 2)
-  
-    # lookup = keyitem_lookup[best_category]
-      
-    # winner = []
-    # # Adjust these values based on scores
-    # if (not best_score > target_threshold) and (not gap >= 0.30):
-    #     return []
-    
-    # winner.append({
-    #     "category": best_category,
-    #     "confidence": float(best_score),
-    #     "margin_gap": float(gap),
-    #     "model": lookup["model"],
-    #     "tool": lookup["tool"]
-    # })
-    
-    # return winner
 
 
     
