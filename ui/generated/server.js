@@ -99,7 +99,7 @@ async function refreshChatHistory() {
     if (!googleIdToken) {
         return;
     }
-    const response = await fetch("http://127.0.0.1:8002/chats", {
+    const response = await fetch("/api/chats", {
         headers: { Authorization: `Bearer ${googleIdToken}` },
     });
     if (!response.ok) {
@@ -122,7 +122,7 @@ async function refreshChatHistory() {
     }
 }
 async function loadChat(chatId, credential) {
-    const response = await fetch(`http://127.0.0.1:8002/chats/${encodeURIComponent(chatId)}`, { headers: { Authorization: `Bearer ${credential}` } });
+    const response = await fetch(`/api/chats/${encodeURIComponent(chatId)}`, { headers: { Authorization: `Bearer ${credential}` } });
     if (!response.ok) {
         throw new Error(`Chat request returned ${response.status}.`);
     }
@@ -137,7 +137,7 @@ async function loadChat(chatId, credential) {
     }
 }
 async function sendToBackend(userMessage, currentThreadId, credential, onChunk) {
-    const response = await fetch("http://127.0.0.1:8002/chat", {
+    const response = await fetch("/api/chat", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
