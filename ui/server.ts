@@ -143,7 +143,7 @@ async function refreshChatHistory(): Promise<void> {
         return;
     }
 
-    const response = await fetch("http://127.0.0.1:8002/chats", {
+    const response = await fetch("/api/chats", {
         headers: { Authorization: `Bearer ${googleIdToken}` },
     });
     if (!response.ok) {
@@ -170,7 +170,7 @@ async function refreshChatHistory(): Promise<void> {
 
 async function loadChat(chatId: string, credential: string): Promise<void> {
     const response = await fetch(
-        `http://127.0.0.1:8002/chats/${encodeURIComponent(chatId)}`,
+        `/api/chats/${encodeURIComponent(chatId)}`,
         { headers: { Authorization: `Bearer ${credential}` } },
     );
     if (!response.ok) {
@@ -195,7 +195,7 @@ async function sendToBackend(
     credential: string,
     onChunk: (chunk: string) => Promise<void>,
 ): Promise<void> {
-    const response = await fetch("http://127.0.0.1:8002/chat", {
+    const response = await fetch("/api/chat", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
